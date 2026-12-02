@@ -3,15 +3,15 @@ use std::fmt;
 use ::laravel::config::Section;
 use ::laravel::time::ExactDuration;
 
-use crate::client::PostmarkConfig;
+use crate::client::ClientConfig;
 
 /// The `postmark` configuration section, read from the environment.
 ///
 /// It plays the role of `services.postmark` (`key`) and the `postmark` entry of `config/mail.php`
 /// (`message_stream_id`) in a PHP Laravel application. Override single fields in `src/app.rs` with
-/// `config.section_mut::<PostmarkSettings>().message_stream_id = Some("broadcast".into())`.
+/// `config.section_mut::<PostmarkConfig>().message_stream_id = Some("broadcast".into())`.
 #[derive(Clone, Section)]
-pub struct PostmarkSettings {
+pub struct PostmarkConfig {
     /// Postmark server token. `POSTMARK_API_KEY` is what current Laravel skeletons use, `POSTMARK_TOKEN` is the
     /// name older Laravel versions and the Symfony bridge documented.
     #[env("POSTMARK_API_KEY", "POSTMARK_TOKEN")]
@@ -27,9 +27,9 @@ pub struct PostmarkSettings {
     pub timeout: ExactDuration,
 }
 
-impl fmt::Debug for PostmarkSettings {
+impl fmt::Debug for PostmarkConfig {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("PostmarkSettings")
+        f.debug_struct("PostmarkConfig")
             .field("token", &if self.token.is_empty() { "<unset>" } else { "<redacted>" })
             .field("message_stream_id", &self.message_stream_id)
             .field("api_url", &self.api_url)
@@ -37,21 +37,25 @@ impl fmt::Debug for PostmarkSettings {
     }
 }
 
-impl PostmarkSettings {
+impl PostmarkConfig {
     /// The framework-independent client settings for this section.
     #[must_use]
-    pub fn client_config(&self) -> PostmarkConfig {
-        PostmarkConfig {
+    pub fn client_config(&self) -> ClientConfig {
+        ClientConfig {
             token: self.token.clone(),
             message_stream_id: self.message_stream_id.clone().filter(|stream| !stream.is_empty()),
             base_url: self.api_url.clone(),
             timeout: self.timeout.into(),
-            ..PostmarkConfig::default()
+            ..ClientConfig::default()
         }
     }
 }
 
-/// Settings of one named mailer that uses the `postmark` driver, overriding [`PostmarkSettings`].
+/// The former name of [`PostmarkConfig`], kept so existing code compiles.
+#[deprecated(since = "0.2.0", note = "renamed to `PostmarkConfig`")]
+pub type PostmarkSettings = PostmarkConfig;
+
+/// Settings of one named mailer that uses the `postmark` driver, overriding [`PostmarkConfig`].
 ///
 /// ```ignore
 /// use laravel::config::mail::MailerConfig;

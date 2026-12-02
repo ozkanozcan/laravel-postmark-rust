@@ -5,7 +5,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::mail::{self, Attachment, Message, SentMessage, Transport};
 use laravel::testing::prelude::*;
 use laravel_postmark::options::{MessageStream, Tag, TrackLinks, TrackOpens};
-use laravel_postmark::{PostmarkMailer, PostmarkServiceProvider, PostmarkSettings, PostmarkTransport};
+use laravel_postmark::{PostmarkConfig, PostmarkMailer, PostmarkServiceProvider, PostmarkTransport};
 use serde_json::{Value, json};
 use wiremock::matchers::{body_json, header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
@@ -60,7 +60,7 @@ async fn the_config_section_reads_the_environment() {
         ])
         .create();
 
-    let section = app.config().section::<PostmarkSettings>().clone();
+    let section = app.config().section::<PostmarkConfig>().clone();
     let client = section.client_config();
 
     assert_eq!(section.token, TOKEN);
@@ -80,7 +80,7 @@ async fn the_legacy_token_variable_is_a_fallback() {
         .with_env("POSTMARK_TOKEN", "legacy-token")
         .create();
 
-    assert_eq!(app.config().section::<PostmarkSettings>().token, "legacy-token");
+    assert_eq!(app.config().section::<PostmarkConfig>().token, "legacy-token");
 }
 
 #[laravel::test]
@@ -335,4 +335,10 @@ async fn the_transport_can_be_used_on_its_own() -> laravel::Result<()> {
     assert_eq!(bodies(&server).await[0]["MessageStream"], "alt");
 
     Ok(())
+}
+
+#[test]
+#[allow(deprecated)]
+fn the_old_settings_name_is_an_alias_of_the_config_section() {
+    let _: Option<laravel_postmark::PostmarkSettings> = None::<PostmarkConfig>;
 }

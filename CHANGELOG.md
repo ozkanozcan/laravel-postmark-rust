@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/) (0.x releases may change the API between minor versions).
 
+## [0.2.0] - 2026-12-02
+
+### Changed
+
+- The config section is now `PostmarkConfig`, like the `<X>Config` section of the other OzSuite crates.
+  `PostmarkSettings` stays as a `#[deprecated]` type alias.
+- **Breaking (core):** the framework-independent client settings type, formerly `PostmarkConfig`, is now `ClientConfig`
+  (the name the other OzSuite crates use), because `PostmarkConfig` now names the config section. Replace
+  `PostmarkConfig::new(token)` with `ClientConfig::new(token)` in code that builds a `PostmarkClient` by hand.
+  This release should be versioned 0.2.0.
+
 ## [0.1.1] - 2026-12-02
 
 ### Changed

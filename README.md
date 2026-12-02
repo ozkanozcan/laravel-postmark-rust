@@ -122,9 +122,9 @@ let api = error.chain().find_map(|source| source.downcast_ref::<laravel_postmark
 ## Without Laravel
 
 ```rust
-use laravel_postmark::{PostmarkClient, PostmarkConfig, SendEmail};
+use laravel_postmark::{PostmarkClient, ClientConfig, SendEmail};
 
-let client = PostmarkClient::new(PostmarkConfig::new("server-token"))?;
+let client = PostmarkClient::new(ClientConfig::new("server-token"))?;
 let sent = client
     .send(&SendEmail::new("sender@example.com", "receiver@example.com").subject("Hi").text_body("Hello"))
     .await?;

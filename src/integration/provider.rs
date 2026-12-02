@@ -3,7 +3,7 @@ use ::laravel::config::{Config, Env};
 use ::laravel::container::Registrar;
 use ::laravel::foundation::ServiceProvider;
 
-use crate::integration::config::{PostmarkMailer, PostmarkSettings};
+use crate::integration::config::{PostmarkConfig, PostmarkMailer};
 use crate::integration::transport::PostmarkTransport;
 
 /// The mail driver name, as in PHP Laravel's `'transport' => 'postmark'`.
@@ -33,7 +33,7 @@ impl ServiceProvider for PostmarkServiceProvider {
 
     fn register(&self, app: &mut Registrar) {
         app.mail().extend(DRIVER, async |app, definition| {
-            let mut settings = app.config().section::<PostmarkSettings>().client_config();
+            let mut settings = app.config().section::<PostmarkConfig>().client_config();
             if let Ok(mailer) = definition.settings::<PostmarkMailer>() {
                 if let Some(token) = &mailer.token {
                     settings.token.clone_from(token);

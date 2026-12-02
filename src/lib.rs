@@ -16,9 +16,12 @@ mod message;
 #[cfg(feature = "laravel")]
 pub mod integration;
 
-pub use client::{DEFAULT_BASE_URL, PostmarkClient, PostmarkConfig};
+pub use client::{ClientConfig, DEFAULT_BASE_URL, PostmarkClient};
 pub use error::{ApiError, Error, ErrorCode, Result};
 pub use message::{Attachment, Header, SendEmail, SendResponse, TrackLinks, format_address};
 
 #[cfg(feature = "laravel")]
-pub use integration::{PostmarkMailer, PostmarkServiceProvider, PostmarkSettings, PostmarkTransport, options};
+#[allow(deprecated)]
+pub use integration::PostmarkSettings;
+#[cfg(feature = "laravel")]
+pub use integration::{PostmarkConfig, PostmarkMailer, PostmarkServiceProvider, PostmarkTransport, options};

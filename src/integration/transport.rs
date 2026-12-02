@@ -4,7 +4,7 @@ use ::laravel::http::client::{self, Error as HttpError};
 use ::laravel::mail::{Address, Email, SentMessage, Transport};
 use ::laravel::time::ExactDuration;
 
-use crate::client::{DEFAULT_BASE_URL, PostmarkConfig};
+use crate::client::{ClientConfig, DEFAULT_BASE_URL};
 use crate::error::ApiError;
 use crate::integration::options::{MessageStream, Tag, TrackLinks, TrackOpens};
 use crate::message::{Attachment, SendEmail, SendResponse, format_address};
@@ -42,12 +42,12 @@ impl PostmarkTransport {
     /// A transport with this server token, Postmark's API and a 30 second timeout.
     #[must_use]
     pub fn new(token: impl Into<String>) -> Self {
-        Self::from_config(&PostmarkConfig::new(token))
+        Self::from_config(&ClientConfig::new(token))
     }
 
-    /// A transport with the settings of a framework-independent [`PostmarkConfig`].
+    /// A transport with the settings of a framework-independent [`ClientConfig`].
     #[must_use]
-    pub fn from_config(config: &PostmarkConfig) -> Self {
+    pub fn from_config(config: &ClientConfig) -> Self {
         Self {
             token: config.token.clone(),
             message_stream_id: config.message_stream_id.clone(),

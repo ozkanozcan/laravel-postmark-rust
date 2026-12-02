@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use laravel_postmark::{
-    ApiError, Attachment, Error, ErrorCode, PostmarkClient, PostmarkConfig, SendEmail, TrackLinks, format_address,
+    ApiError, Attachment, ClientConfig, Error, ErrorCode, PostmarkClient, SendEmail, TrackLinks, format_address,
 };
 use serde_json::{Value, json};
 use wiremock::matchers::{body_json, header, method, path};
@@ -12,7 +12,7 @@ use wiremock::{Mock, MockServer, ResponseTemplate};
 const TOKEN: &str = "server-token-123";
 
 fn client(server: &MockServer) -> PostmarkClient {
-    PostmarkClient::new(PostmarkConfig::new(TOKEN).base_url(server.uri())).unwrap()
+    PostmarkClient::new(ClientConfig::new(TOKEN).base_url(server.uri())).unwrap()
 }
 
 fn accepted() -> ResponseTemplate {
@@ -134,7 +134,7 @@ async fn the_configured_stream_applies_unless_the_email_chooses_one() {
         .mount(&server)
         .await;
     let configured = PostmarkClient::new(
-        PostmarkConfig::new(TOKEN)
+        ClientConfig::new(TOKEN)
             .base_url(server.uri())
             .message_stream_id("broadcast"),
     )
@@ -156,7 +156,7 @@ async fn the_configured_stream_applies_unless_the_email_chooses_one() {
 #[tokio::test]
 async fn a_missing_token_fails_without_calling_postmark() {
     let server = MockServer::start().await;
-    let client = PostmarkClient::new(PostmarkConfig::new("").base_url(server.uri())).unwrap();
+    let client = PostmarkClient::new(ClientConfig::new("").base_url(server.uri())).unwrap();
 
     let error = client.send(&simple()).await.unwrap_err();
 
@@ -270,7 +270,7 @@ async fn timeouts_are_http_errors_that_can_be_retried() {
         .mount(&server)
         .await;
     let client = PostmarkClient::new(
-        PostmarkConfig::new(TOKEN)
+        ClientConfig::new(TOKEN)
             .base_url(server.uri())
             .timeout(Duration::from_millis(50)),
     )
@@ -285,7 +285,7 @@ async fn timeouts_are_http_errors_that_can_be_retried() {
 
 #[test]
 fn the_token_never_appears_in_debug_output() {
-    let config = PostmarkConfig::new(TOKEN);
+    let config = ClientConfig::new(TOKEN);
     let client = PostmarkClient::new(config.clone()).unwrap();
 
     assert!(!format!("{config:?}").contains(TOKEN));

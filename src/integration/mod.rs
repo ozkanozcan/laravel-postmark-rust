@@ -8,6 +8,8 @@ pub mod options;
 mod provider;
 mod transport;
 
-pub use config::{PostmarkMailer, PostmarkSettings};
+#[allow(deprecated)]
+pub use config::PostmarkSettings;
+pub use config::{PostmarkConfig, PostmarkMailer};
 pub use provider::PostmarkServiceProvider;
 pub use transport::{PostmarkTransport, build_request};

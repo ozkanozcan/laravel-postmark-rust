@@ -16,7 +16,7 @@ const TOKEN_HEADER: &str = "X-Postmark-Server-Token";
 
 /// Settings for [`PostmarkClient`].
 #[derive(Clone)]
-pub struct PostmarkConfig {
+pub struct ClientConfig {
     /// The server token (`X-Postmark-Server-Token`). Never shown by `Debug`.
     pub token: String,
     /// Message stream for emails that do not set one. `None` lets Postmark use `outbound`.
@@ -29,9 +29,9 @@ pub struct PostmarkConfig {
     pub connect_timeout: Duration,
 }
 
-impl fmt::Debug for PostmarkConfig {
+impl fmt::Debug for ClientConfig {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("PostmarkConfig")
+        f.debug_struct("ClientConfig")
             .field("token", &if self.token.is_empty() { "<unset>" } else { "<redacted>" })
             .field("message_stream_id", &self.message_stream_id)
             .field("base_url", &self.base_url)
@@ -40,7 +40,7 @@ impl fmt::Debug for PostmarkConfig {
     }
 }
 
-impl Default for PostmarkConfig {
+impl Default for ClientConfig {
     fn default() -> Self {
         Self {
             token: String::new(),
@@ -52,7 +52,7 @@ impl Default for PostmarkConfig {
     }
 }
 
-impl PostmarkConfig {
+impl ClientConfig {
     /// A configuration with the given server token and defaults for everything else.
     #[must_use]
     pub fn new(token: impl Into<String>) -> Self {
@@ -87,7 +87,7 @@ impl PostmarkConfig {
 /// A client for Postmark's `POST /email`.
 #[derive(Clone)]
 pub struct PostmarkClient {
-    config: PostmarkConfig,
+    config: ClientConfig,
     client: reqwest::Client,
 }
 
@@ -105,7 +105,7 @@ impl PostmarkClient {
     /// # Errors
     ///
     /// Returns [`Error::Config`] when the HTTP client cannot be built.
-    pub fn new(mut config: PostmarkConfig) -> Result<Self> {
+    pub fn new(mut config: ClientConfig) -> Result<Self> {
         install_tls_provider();
 
         config.base_url = config.base_url.trim_end_matches('/').to_owned();
@@ -120,7 +120,7 @@ impl PostmarkClient {
 
     /// The settings this client was built with.
     #[must_use]
-    pub const fn config(&self) -> &PostmarkConfig {
+    pub const fn config(&self) -> &ClientConfig {
         &self.config
     }
 
