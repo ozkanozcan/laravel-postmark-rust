@@ -1,6 +1,6 @@
 # laravel-postmark
 
-> Part of **OzSuite**, open-source packages for Laravel Rust by Özkan Özcan. See [all OzSuite packages](https://github.com/ozkanozcan/laravel-rust-packages).
+> Part of **OzSuite**, open-source packages for Laravel Rust by Özkan Özcan. A community package, not an official Laravel package. See [all OzSuite packages](https://github.com/ozkanozcan/laravel-rust-packages).
 
 Postmark mail transport for [Laravel Rust](https://laravel.com/rust), with a standalone Postmark email API client you
 can use without the framework. It is the counterpart of the `postmark` mailer that PHP Laravel ships through
