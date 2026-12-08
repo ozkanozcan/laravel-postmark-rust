@@ -6,7 +6,7 @@ Postmark mail transport for [Laravel Rust](https://laravel.com/rust), with a sta
 can use without the framework. It is the counterpart of the `postmark` mailer that PHP Laravel ships through
 [`symfony/postmark-mailer`](https://github.com/symfony/postmark-mailer).
 
-> **Beta notice.** Laravel Rust (`laravel-rust` 0.1.x and 0.2.x) is pre-1.0 and its API may change. All framework code in this
+> **Beta notice.** Laravel Rust (`laravel-rust` 0.1.x to 0.3.x) is pre-1.0 and its API may change. All framework code in this
 > crate lives in the `integration` module behind the `laravel` feature, so a framework change only touches that
 > layer. The core client does not depend on the framework.
 
